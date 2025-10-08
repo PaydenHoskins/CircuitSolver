@@ -22,9 +22,9 @@ Partial Class Solver
     'Do not modify it using the code editor.
     <System.Diagnostics.DebuggerStepThrough()> _
     Private Sub InitializeComponent()
-        Me.TrackBar1 = New System.Windows.Forms.TrackBar()
+        Me.VoltageTrackBar = New System.Windows.Forms.TrackBar()
         Me.VoltageLabel = New System.Windows.Forms.Label()
-        Me.TextBox1 = New System.Windows.Forms.TextBox()
+        Me.FrequencyTextBox = New System.Windows.Forms.TextBox()
         Me.FrequencyLabel = New System.Windows.Forms.Label()
         Me.ResistorComboBox = New System.Windows.Forms.ComboBox()
         Me.ResistorPrefixComboBox = New System.Windows.Forms.ComboBox()
@@ -44,15 +44,15 @@ Partial Class Solver
         Me.ClearButton = New System.Windows.Forms.Button()
         Me.CalculateButton = New System.Windows.Forms.Button()
         Me.EndButton = New System.Windows.Forms.Button()
-        CType(Me.TrackBar1, System.ComponentModel.ISupportInitialize).BeginInit()
+        CType(Me.VoltageTrackBar, System.ComponentModel.ISupportInitialize).BeginInit()
         Me.SuspendLayout()
         '
-        'TrackBar1
+        'VoltageTrackBar
         '
-        Me.TrackBar1.Location = New System.Drawing.Point(12, 32)
-        Me.TrackBar1.Name = "TrackBar1"
-        Me.TrackBar1.Size = New System.Drawing.Size(104, 45)
-        Me.TrackBar1.TabIndex = 0
+        Me.VoltageTrackBar.Location = New System.Drawing.Point(12, 32)
+        Me.VoltageTrackBar.Name = "VoltageTrackBar"
+        Me.VoltageTrackBar.Size = New System.Drawing.Size(104, 45)
+        Me.VoltageTrackBar.TabIndex = 0
         '
         'VoltageLabel
         '
@@ -63,12 +63,12 @@ Partial Class Solver
         Me.VoltageLabel.TabIndex = 1
         Me.VoltageLabel.Text = "Voltage"
         '
-        'TextBox1
+        'FrequencyTextBox
         '
-        Me.TextBox1.Location = New System.Drawing.Point(16, 105)
-        Me.TextBox1.Name = "TextBox1"
-        Me.TextBox1.Size = New System.Drawing.Size(100, 20)
-        Me.TextBox1.TabIndex = 2
+        Me.FrequencyTextBox.Location = New System.Drawing.Point(16, 105)
+        Me.FrequencyTextBox.Name = "FrequencyTextBox"
+        Me.FrequencyTextBox.Size = New System.Drawing.Size(100, 20)
+        Me.FrequencyTextBox.TabIndex = 2
         '
         'FrequencyLabel
         '
@@ -230,7 +230,7 @@ Partial Class Solver
         Me.EndButton.Text = "END"
         Me.EndButton.UseVisualStyleBackColor = True
         '
-        'Form1
+        'Solver
         '
         Me.AutoScaleDimensions = New System.Drawing.SizeF(6.0!, 13.0!)
         Me.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font
@@ -254,20 +254,20 @@ Partial Class Solver
         Me.Controls.Add(Me.ResistorPrefixComboBox)
         Me.Controls.Add(Me.ResistorComboBox)
         Me.Controls.Add(Me.FrequencyLabel)
-        Me.Controls.Add(Me.TextBox1)
+        Me.Controls.Add(Me.FrequencyTextBox)
         Me.Controls.Add(Me.VoltageLabel)
-        Me.Controls.Add(Me.TrackBar1)
-        Me.Name = "Form1"
+        Me.Controls.Add(Me.VoltageTrackBar)
+        Me.Name = "Solver"
         Me.Text = "Form1"
-        CType(Me.TrackBar1, System.ComponentModel.ISupportInitialize).EndInit()
+        CType(Me.VoltageTrackBar, System.ComponentModel.ISupportInitialize).EndInit()
         Me.ResumeLayout(False)
         Me.PerformLayout()
 
     End Sub
 
-    Friend WithEvents TrackBar1 As TrackBar
+    Friend WithEvents VoltageTrackBar As TrackBar
     Friend WithEvents VoltageLabel As Label
-    Friend WithEvents TextBox1 As TextBox
+    Friend WithEvents FrequencyTextBox As TextBox
     Friend WithEvents FrequencyLabel As Label
     Friend WithEvents ResistorComboBox As ComboBox
     Friend WithEvents ResistorPrefixComboBox As ComboBox
