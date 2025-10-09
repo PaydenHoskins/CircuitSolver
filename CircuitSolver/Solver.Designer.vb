@@ -48,6 +48,8 @@ Partial Class Solver
         Me.PolarRadioButton = New System.Windows.Forms.RadioButton()
         Me.RectangularRadioButton = New System.Windows.Forms.RadioButton()
         Me.GroupBox1 = New System.Windows.Forms.GroupBox()
+        Me.RgenComboBox = New System.Windows.Forms.ComboBox()
+        Me.RGENLabel = New System.Windows.Forms.Label()
         CType(Me.VoltageTrackBar, System.ComponentModel.ISupportInitialize).BeginInit()
         CType(Me.PictureBox1, System.ComponentModel.ISupportInitialize).BeginInit()
         Me.GroupBox1.SuspendLayout()
@@ -279,11 +281,30 @@ Partial Class Solver
         Me.GroupBox1.TabStop = False
         Me.GroupBox1.Text = "GroupBox1"
         '
+        'RgenComboBox
+        '
+        Me.RgenComboBox.FormattingEnabled = True
+        Me.RgenComboBox.Location = New System.Drawing.Point(139, 337)
+        Me.RgenComboBox.Name = "RgenComboBox"
+        Me.RgenComboBox.Size = New System.Drawing.Size(121, 21)
+        Me.RgenComboBox.TabIndex = 26
+        '
+        'RGENLabel
+        '
+        Me.RGENLabel.AutoSize = True
+        Me.RGENLabel.Location = New System.Drawing.Point(136, 321)
+        Me.RGENLabel.Name = "RGENLabel"
+        Me.RGENLabel.Size = New System.Drawing.Size(38, 13)
+        Me.RGENLabel.TabIndex = 27
+        Me.RGENLabel.Text = "RGEN"
+        '
         'Solver
         '
         Me.AutoScaleDimensions = New System.Drawing.SizeF(6.0!, 13.0!)
         Me.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font
         Me.ClientSize = New System.Drawing.Size(853, 450)
+        Me.Controls.Add(Me.RGENLabel)
+        Me.Controls.Add(Me.RgenComboBox)
         Me.Controls.Add(Me.GroupBox1)
         Me.Controls.Add(Me.PictureBox1)
         Me.Controls.Add(Me.EndButton)
@@ -345,4 +366,6 @@ Partial Class Solver
     Friend WithEvents PolarRadioButton As RadioButton
     Friend WithEvents RectangularRadioButton As RadioButton
     Friend WithEvents GroupBox1 As GroupBox
+    Friend WithEvents RgenComboBox As ComboBox
+    Friend WithEvents RGENLabel As Label
 End Class

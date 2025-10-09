@@ -15,6 +15,8 @@ Public Class Solver
     End Sub
 
     Private Sub ClearButton_Click(sender As Object, e As EventArgs) Handles ClearButton.Click 'clears everything in the form
+        PolarRadioButton.Checked = True 'sets the default radio button to polar
+        RectangularRadioButton.Checked = False 'sets the rectangular radio button to false
         ListBox1.Items.Clear() ' clears the listbox
         FrequencyTextBox.Text = ("1000") ' clears the textbox to default value of 1000 for frequency
         ResistorComboBox.SelectedIndex = 24 ' resets the combobox
@@ -27,7 +29,7 @@ Public Class Solver
         Capacitor2PrefixComboBox.SelectedIndex = 1 ' resets the combobox to default value of u prefix
         WindingResistanceTextBox.Text = ("20") ' clears the textbox to default value of 20
         VoltageTrackBar.Value = 5 ' resets the trackbar to default value
-
+        RgenComboBox.SelectedIndex = 0 'sets the default value of rgen to 50 ohms
     End Sub
 
     Private Sub CalculateButton_Click(sender As Object, e As EventArgs) Handles CalculateButton.Click
@@ -148,40 +150,87 @@ Public Class Solver
 
     'Function that does the polar to rectangular conversion and solves for voltages and currents
     Function SolveCircuit(ByVal resistor1 As Double, ByVal capacitor1 As Double, ByVal capactior2 As Double, ByVal inductor1 As Double, ByVal frequency As Double, ByVal windingResistance As Double, ByVal voltage As Double) As String
-        'solve for all impedances with case for if rectangular or polar is selected
+        'Math to get polat and rectangular values
+        Dim RgenValue As Double
+        Dim capacitorAngle1 As Double = -90 'angle for capacitor1
+        Dim capacitorAngle2 As Double = -90 'angle for capacitor2
+        Dim inductorAngle As Double = 90 'angle for inductor1
+        Dim resistorAngle As Double = 0 'angle for resistor1
+        Dim WindingResistanceAngle As Double = 0 'angle for winding resistance
         Dim angularFrequency As Double = 2 * Math.PI * frequency
-        Dim Zr As Double = resistor1
-        Dim Zc1 As Double = -1 / (angularFrequency * capacitor1)
-        Dim Zl1 As Double = angularFrequency * inductor1 + windingResistance
-        Dim Zc2 As Double = -1 / (angularFrequency * capactior2)
-        Dim Ztotal As Double = Zr + (1 / ((1 / Zc1) + (1 / (Zl1 + Zc2))))
-        Dim current As Double = voltage / Ztotal
-        Dim voltageR As Double = current * Zr
-        Dim voltageC1 As Double = current * Zc1
-        Dim voltageL1 As Double = current * Zl1
-        Dim voltageC2 As Double = current * Zc2
-        Dim Zparallel As Double = 1 / ((1 / Zc1) + (1 / (Zl1 + Zc2)))
-        'Math in rectangular form
+        Dim capacitiveReactance1 As Double = 1 / (angularFrequency * capacitor1)
+        Dim capacitiveReactance2 As Double = 1 / (angularFrequency * capactior2)
+        Dim inductiveReactance As Double = angularFrequency * inductor1
+        Dim inductorAndWindingResistance As Double = Math.Sqrt((inductiveReactance ^ 2) + (windingResistance ^ 2))
+        Dim inductorAndWindingResistanceAngle As Double = (Math.Atan((inductiveReactance / windingResistance))) * (180 / Math.PI)
+        'parallel branch calculations
+
+        Dim inductorRectangularInverse As Double = Math.Sqrt((inductiveReactance ^ 2) + (windingResistance ^ 2))
+
+
+        Dim parallelBranchImpedanceRectangularInverse As Double = (1 / inductorAndWindingResistance) * Math.Cos(-inductorAndWindingResistanceAngle / (180 / Math.PI)) + (1 / capacitiveReactance2) * Math.Cos(-capacitorAngle2 / (180 / Math.PI))
+
+        Dim parallelBranchImaginaryRectangularInverse As Double = -((1 / inductorAndWindingResistance) * Math.Sin(-inductorAndWindingResistanceAngle * (180 / Math.PI))) +
+                                                             (1 / capacitiveReactance2) * Math.Sin(-capacitorAngle2 / (180 / Math.PI))
+        'parallel branch magnitude
+        Dim parallelBranchImpedancePolar As Double = 1 / (Math.Sqrt(((parallelBranchImpedanceRectangularInverse ^ 2) + (parallelBranchImaginaryRectangularInverse ^ 2))))
+        'parallel branch angle
+        Dim parallelBranchAnglePolar As Double = -(Math.Atan((parallelBranchImaginaryRectangularInverse / parallelBranchImpedanceRectangularInverse)) * (180 / Math.PI))
+        'equivalent impedance calculations
+        Dim ZEQRectangularImaginary As Double = (parallelBranchImpedancePolar) * Math.Sin(parallelBranchAnglePolar / (180 / Math.PI))
+        Dim ZEQrectangular As Double = (parallelBranchImpedancePolar) * Math.Cos(parallelBranchAnglePolar / (180 / Math.PI))
+
+        Dim zRectangularTotal As Double = (ZEQrectangular + resistor1 + CDbl(RgenComboBox.SelectedItem.ToString()))
+        Dim zRectangularTotalImaginary As Double = (ZEQRectangularImaginary + -capacitiveReactance1)
+        Dim zTotalImpedence As Double = Math.Sqrt((zRectangularTotal ^ 2) + (zRectangularTotalImaginary ^ 2))
+        Dim zTotalAngle As Double = Math.Atan((zRectangularTotalImaginary / zRectangularTotal)) * (180 / Math.PI)
+
+        'Calculations for current total and voltages and currents for each component
+        Dim currentTotal As Double = voltage / zTotalImpedence
+        Dim totalCurrnetAngle As Double = -zTotalAngle
+        Dim currentResistor1 As Double = currentTotal
+        Dim currentResistor1Angle As Double = totalCurrnetAngle
+        Dim voltageResistor1 As Double = currentResistor1 * resistor1
+        Dim voltageResistor1Angle As Double = currentResistor1Angle + resistorAngle
+        Dim currentCapacitor1 As Double = currentTotal
+        Dim currentCapacitor1Angle As Double = totalCurrnetAngle
+        Dim voltageCapacitor1 As Double = currentCapacitor1 * capacitiveReactance1
+        Dim voltageCapacitor1Angle As Double = currentCapacitor1Angle + capacitorAngle1
+
+        'voltage through capacitor2 and inductor1 + winding resistance
+
 
 
         If PolarRadioButton.Checked = True Then
             'polar form
-            ListBox1.Items.Add($"Zparallel = {ConvertToEngineeringNotation(Zparallel)}Ω")
-            ListBox1.Items.Add($"Ztotal = {ConvertToEngineeringNotation(Ztotal)}Ω")
-            ListBox1.Items.Add($"I = {ConvertToEngineeringNotation(current)}A")
-            ListBox1.Items.Add($"VR1 = {ConvertToEngineeringNotation(voltageR)}V")
-            ListBox1.Items.Add($"VC1 = {ConvertToEngineeringNotation(voltageC1)}V")
-            ListBox1.Items.Add($"VC2 = {ConvertToEngineeringNotation(voltageC2)}V")
-            ListBox1.Items.Add($"VL1 = {ConvertToEngineeringNotation(voltageL1)}V")
+            ListBox1.Items.Add($"Rgen={RgenComboBox.SelectedItem.ToString()}Ω")
+            ListBox1.Items.Add($"------------------------------------------")
+            ListBox1.Items.Add($"Results")
+            ListBox1.Items.Add($"XC1={ConvertToEngineeringNotation(capacitiveReactance1)}Ω ∠ {capacitorAngle1}°")
+            ListBox1.Items.Add($"XC2={ConvertToEngineeringNotation(capacitiveReactance2)}Ω ∠ {capacitorAngle2}°")
+            ListBox1.Items.Add($"XL1={ConvertToEngineeringNotation(inductiveReactance)}Ω ∠ {inductorAngle}°")
+            ListBox1.Items.Add($"-----------Inductor + Winding-----------")
+            ListBox1.Items.Add($"ZL1+RW={ConvertToEngineeringNotation(inductorAndWindingResistance)}Ω ∠ {ConvertToEngineeringNotation(inductorAndWindingResistanceAngle)}°")
+            ListBox1.Items.Add($"---------ZTotal and ZEQ---------")
+            ListBox1.Items.Add($"ZEQ={ConvertToEngineeringNotation(parallelBranchImpedancePolar)}Ω ∠ {ConvertToEngineeringNotation(parallelBranchAnglePolar)}°")
+            ListBox1.Items.Add($"ZTotal={ConvertToEngineeringNotation(zTotalImpedence)}Ω ∠ {ConvertToEngineeringNotation(zTotalAngle)}°")
+            ListBox1.Items.Add($"--------Currents---------")
+            ListBox1.Items.Add($"Igen={ConvertToEngineeringNotation(currentTotal)}A ∠ {ConvertToEngineeringNotation(totalCurrnetAngle)}°")
+            ListBox1.Items.Add($"R1={ConvertToEngineeringNotation(currentResistor1)}A ∠ {ConvertToEngineeringNotation(currentResistor1Angle)}°")
+            ListBox1.Items.Add($"C1={ConvertToEngineeringNotation(currentCapacitor1)}A ∠ {ConvertToEngineeringNotation(currentCapacitor1Angle)}°")
+            ListBox1.Items.Add($"--------Voltages---------")
+            ListBox1.Items.Add($"VR1={ConvertToEngineeringNotation(voltageResistor1)}V ∠ {ConvertToEngineeringNotation(voltageResistor1Angle)}°")
+            ListBox1.Items.Add($"VC1={ConvertToEngineeringNotation(voltageCapacitor1)}V ∠ {ConvertToEngineeringNotation(voltageCapacitor1Angle)}°")
         ElseIf RectangularRadioButton.Checked = True Then
-            'rectangular form
-            ListBox1.Items.Add($"Zparallel = {ConvertToEngineeringNotation(Zparallel)}Ω")
-            ListBox1.Items.Add($"Ztotal = {ConvertToEngineeringNotation(Ztotal)}Ω")
-            ListBox1.Items.Add($"I = {ConvertToEngineeringNotation(current)}A")
-            ListBox1.Items.Add($"VR1 = {ConvertToEngineeringNotation(voltageR)}V")
-            ListBox1.Items.Add($"VC1 = {ConvertToEngineeringNotation(voltageC1)}V")
-            ListBox1.Items.Add($"VC2 = {ConvertToEngineeringNotation(voltageC2)}V")
-            ListBox1.Items.Add($"VL1 = {ConvertToEngineeringNotation(voltageL1)}V")
+            ListBox1.Items.Add($"ZEQ {ConvertToEngineeringNotation(ZEQrectangular)} j {ConvertToEngineeringNotation(ZEQRectangularImaginary)}")
+            ListBox1.Items.Add($"ZTotal {ConvertToEngineeringNotation(zRectangularTotal)} j {ConvertToEngineeringNotation(zRectangularTotalImaginary)}")
+            ListBox1.Items.Add($"--------Currents---------")
+            ListBox1.Items.Add($"Igen={ConvertToEngineeringNotation(currentTotal)}A ∠ {ConvertToEngineeringNotation(totalCurrnetAngle)}°")
+            ListBox1.Items.Add($"R1={ConvertToEngineeringNotation(currentResistor1)}A ∠ {ConvertToEngineeringNotation(currentResistor1Angle)}°")
+            ListBox1.Items.Add($"I2={ConvertToEngineeringNotation(currentCapacitor1)}A ∠ {ConvertToEngineeringNotation(currentCapacitor1Angle)}°")
+            ListBox1.Items.Add($"--------Voltages---------")
+            ListBox1.Items.Add($"VR1={ConvertToEngineeringNotation(voltageResistor1)}V ∠ {ConvertToEngineeringNotation(voltageResistor1Angle)}°")
+            ListBox1.Items.Add($"VC1={ConvertToEngineeringNotation(voltageCapacitor1)}V ∠ {ConvertToEngineeringNotation(voltageCapacitor1Angle)}°")
         End If
 
         Return ("")
@@ -226,10 +275,11 @@ Public Class Solver
         100, 120, 150, 180, 220, 270, 330, 390, 470, 560, 680, 820, 910
         }
 
-
+        PolarRadioButton.Checked = True 'sets the default radio button to polar
+        RectangularRadioButton.Checked = False 'sets the rectangular radio button to false
         'Adding common values to the Resistor1 ComboBox
-        For Each rValue In standardValues
-            ResistorComboBox.Items.Add(rValue.ToString())
+        For Each cValue In standardValues
+            ResistorComboBox.Items.Add(cValue.ToString())
         Next
 
         'load prefix for resistor1prefix combobox
@@ -263,6 +313,25 @@ Public Class Solver
         Inductor1PrefixComboBox.Items.Add("μ")
         Inductor1PrefixComboBox.Items.Add("m")
 
+        'load default values into rgen
+        RgenComboBox.Items.Add(50)
+        RgenComboBox.Items.Add(400)
+
+        PolarRadioButton.Checked = True 'sets the default radio button to polar
+        RectangularRadioButton.Checked = False 'sets the rectangular radio button to false
+        ListBox1.Items.Clear() ' clears the listbox
+        FrequencyTextBox.Text = ("1000") ' clears the textbox to default value of 1000 for frequency
+        ResistorComboBox.SelectedIndex = 24 ' resets the combobox
+        ResistorPrefixComboBox.SelectedIndex = -1 ' resets the combobox to default value of no prefix
+        Capacitor1ComboBox.SelectedIndex = 0 ' resets the combobox
+        Capacitor1PrefixComboBox.SelectedIndex = 1 ' resets the combobox to default value of u prefix
+        Inductor1ComboBox.SelectedIndex = 12 ' resets the combobox
+        Inductor1PrefixComboBox.SelectedIndex = 1 ' resets the combobox to default value of m prefix
+        Capacitor2ComboBox.SelectedIndex = 0 ' resets the combobox
+        Capacitor2PrefixComboBox.SelectedIndex = 1 ' resets the combobox to default value of u prefix
+        WindingResistanceTextBox.Text = ("20") ' clears the textbox to default value of 20
+        VoltageTrackBar.Value = 5 ' resets the trackbar to default value
+        RgenComboBox.SelectedIndex = 0 'sets the default value of rgen to 50 ohms
     End Sub
 
 End Class
