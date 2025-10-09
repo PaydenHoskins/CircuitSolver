@@ -26,7 +26,22 @@ Public Class Solver
     End Sub
 
     Private Sub CalculateButton_Click(sender As Object, e As EventArgs) Handles CalculateButton.Click
+        Dim Frequency As Integer
 
+        ListBox1.Items.Clear() ' clears the listbox
+        ListBox1.Items.Add(VoltageTrackBar.Value) ' adds the voltage value to the listbox
+        'allows frequencies if they are between 1 and 1,000,000
+        If Integer.TryParse(FrequencyTextBox.Text, Frequency) Then
+            If Frequency >= 1 And Frequency <= 1000000 Then
+                ListBox1.Items.Add(Frequency) ' adds the frequency value to the listbox
+            ElseIf Frequency < 1 Or Frequency > 1000000 Then
+                MessageBox.Show("Frequency must be at least 1 Hz.")
+                Return
+            End If
+        Else
+            MessageBox.Show("Please enter a valid integer for frequency.")
+            Return
+        End If
     End Sub
 
     'Function and subroutine handlers
@@ -52,26 +67,42 @@ Public Class Solver
         100, 120, 150, 180, 220, 270, 330, 390, 470, 560, 680, 820, 910
         }
 
+
         'Adding common values to the Resistor1 ComboBox
         For Each rValue In standardValues
             ResistorComboBox.Items.Add(rValue.ToString())
         Next
 
+        'load prefix for resistor1prefix combobox
+        ResistorPrefixComboBox.Items.Add("k")
+        ResistorPrefixComboBox.Items.Add("M")
 
         'Adding common values to the Capacitor1 ComboBoxes
         For Each cValue In standardValues
             Capacitor1ComboBox.Items.Add(cValue.ToString())
         Next
 
+        'load prefix for capacitor1prefix combobox
+        Capacitor1PrefixComboBox.Items.Add("p")
+        Capacitor1PrefixComboBox.Items.Add("μ")
+
         'Adding common values to the Capacitor2 ComboBoxes
         For Each c2Value In standardValues
             Capacitor2ComboBox.Items.Add(c2Value.ToString())
         Next
 
+        'load prefix for capacitor2prefix combobox
+        Capacitor2PrefixComboBox.Items.Add("p")
+        Capacitor2PrefixComboBox.Items.Add("μ")
+
         'Adding common values to the Inductor1 ComboBox
         For Each lValue In standardValues
             Inductor1ComboBox.Items.Add(lValue.ToString())
         Next
+
+        'load prefix for inductor1prefix combobox
+        Inductor1PrefixComboBox.Items.Add("μ")
+        Inductor1PrefixComboBox.Items.Add("m")
 
     End Sub
 End Class

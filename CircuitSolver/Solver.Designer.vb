@@ -44,7 +44,9 @@ Partial Class Solver
         Me.ClearButton = New System.Windows.Forms.Button()
         Me.CalculateButton = New System.Windows.Forms.Button()
         Me.EndButton = New System.Windows.Forms.Button()
+        Me.PictureBox1 = New System.Windows.Forms.PictureBox()
         CType(Me.VoltageTrackBar, System.ComponentModel.ISupportInitialize).BeginInit()
+        CType(Me.PictureBox1, System.ComponentModel.ISupportInitialize).BeginInit()
         Me.SuspendLayout()
         '
         'VoltageTrackBar
@@ -230,11 +232,22 @@ Partial Class Solver
         Me.EndButton.Text = "END"
         Me.EndButton.UseVisualStyleBackColor = True
         '
+        'PictureBox1
+        '
+        Me.PictureBox1.Image = Global.CircuitSolver.My.Resources.Resources.AC_SeriesParallel
+        Me.PictureBox1.Location = New System.Drawing.Point(475, 12)
+        Me.PictureBox1.Name = "PictureBox1"
+        Me.PictureBox1.Size = New System.Drawing.Size(374, 224)
+        Me.PictureBox1.SizeMode = System.Windows.Forms.PictureBoxSizeMode.StretchImage
+        Me.PictureBox1.TabIndex = 22
+        Me.PictureBox1.TabStop = False
+        '
         'Solver
         '
         Me.AutoScaleDimensions = New System.Drawing.SizeF(6.0!, 13.0!)
         Me.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font
-        Me.ClientSize = New System.Drawing.Size(800, 450)
+        Me.ClientSize = New System.Drawing.Size(853, 450)
+        Me.Controls.Add(Me.PictureBox1)
         Me.Controls.Add(Me.EndButton)
         Me.Controls.Add(Me.CalculateButton)
         Me.Controls.Add(Me.ClearButton)
@@ -260,6 +273,7 @@ Partial Class Solver
         Me.Name = "Solver"
         Me.Text = "Form1"
         CType(Me.VoltageTrackBar, System.ComponentModel.ISupportInitialize).EndInit()
+        CType(Me.PictureBox1, System.ComponentModel.ISupportInitialize).EndInit()
         Me.ResumeLayout(False)
         Me.PerformLayout()
 
@@ -287,4 +301,5 @@ Partial Class Solver
     Friend WithEvents ClearButton As Button
     Friend WithEvents CalculateButton As Button
     Friend WithEvents EndButton As Button
+    Friend WithEvents PictureBox1 As PictureBox
 End Class
