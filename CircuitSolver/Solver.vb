@@ -30,6 +30,7 @@ Public Class Solver
         WindingResistanceTextBox.Text = ("20") ' clears the textbox to default value of 20
         VoltageTrackBar.Value = 5 ' resets the trackbar to default value
         RgenComboBox.SelectedIndex = 0 'sets the default value of rgen to 50 ohms
+        Label1.Text = $"5 Vp"
     End Sub
 
     Private Sub CalculateButton_Click(sender As Object, e As EventArgs) Handles CalculateButton.Click
@@ -185,19 +186,43 @@ Public Class Solver
         Dim zTotalImpedence As Double = Math.Sqrt((zRectangularTotal ^ 2) + (zRectangularTotalImaginary ^ 2))
         Dim zTotalAngle As Double = Math.Atan((zRectangularTotalImaginary / zRectangularTotal)) * (180 / Math.PI)
 
+        Dim inductorAndWindingResistanceRectangular As Double = inductorAndWindingResistance * Math.Cos(inductorAndWindingResistanceAngle / (180 / Math.PI))
+        Dim inductorAndWindingResistanceImaginary As Double = inductorAndWindingResistance * Math.Sin(inductorAndWindingResistanceAngle / (180 / Math.PI))
+
+
+
         'Calculations for current total and voltages and currents for each component
         Dim currentTotal As Double = voltage / zTotalImpedence
         Dim totalCurrnetAngle As Double = -zTotalAngle
+
         Dim currentResistor1 As Double = currentTotal
         Dim currentResistor1Angle As Double = totalCurrnetAngle
+
         Dim voltageResistor1 As Double = currentResistor1 * resistor1
         Dim voltageResistor1Angle As Double = currentResistor1Angle + resistorAngle
+
         Dim currentCapacitor1 As Double = currentTotal
         Dim currentCapacitor1Angle As Double = totalCurrnetAngle
+
         Dim voltageCapacitor1 As Double = currentCapacitor1 * capacitiveReactance1
         Dim voltageCapacitor1Angle As Double = currentCapacitor1Angle + capacitorAngle1
 
-        'voltage through capacitor2 and inductor1 + winding resistance
+        'Rgen voltage calculations
+        Dim voltageRgen As Double = (CDbl(RgenComboBox.SelectedItem.ToString()) * currentTotal)
+        Dim voltageRgenAngle As Double = totalCurrnetAngle + resistorAngle
+
+        'voltage of ZEQ
+        Dim voltageZEQ As Double = currentTotal * parallelBranchImpedancePolar
+        Dim voltageZEQAngle As Double = totalCurrnetAngle + parallelBranchAnglePolar
+
+        'Current and voltage through inductor and winding
+        Dim currentInductorAndWinding As Double = voltageZEQ / inductorAndWindingResistance
+        Dim currentInductorAndWindingAngle As Double = voltageZEQAngle - inductorAndWindingResistanceAngle
+
+        'current and oltage through capacitor2
+        Dim currentCapacitor2 As Double = voltageZEQ / capacitiveReactance2
+        Dim currentCapacitor2Angle As Double = voltageZEQAngle - capacitorAngle2
+
 
 
 
@@ -214,23 +239,49 @@ Public Class Solver
             ListBox1.Items.Add($"---------ZTotal and ZEQ---------")
             ListBox1.Items.Add($"ZEQ={ConvertToEngineeringNotation(parallelBranchImpedancePolar)}Ω ∠ {ConvertToEngineeringNotation(parallelBranchAnglePolar)}°")
             ListBox1.Items.Add($"ZTotal={ConvertToEngineeringNotation(zTotalImpedence)}Ω ∠ {ConvertToEngineeringNotation(zTotalAngle)}°")
-            ListBox1.Items.Add($"--------Currents---------")
-            ListBox1.Items.Add($"Igen={ConvertToEngineeringNotation(currentTotal)}A ∠ {ConvertToEngineeringNotation(totalCurrnetAngle)}°")
-            ListBox1.Items.Add($"R1={ConvertToEngineeringNotation(currentResistor1)}A ∠ {ConvertToEngineeringNotation(currentResistor1Angle)}°")
-            ListBox1.Items.Add($"C1={ConvertToEngineeringNotation(currentCapacitor1)}A ∠ {ConvertToEngineeringNotation(currentCapacitor1Angle)}°")
             ListBox1.Items.Add($"--------Voltages---------")
             ListBox1.Items.Add($"VR1={ConvertToEngineeringNotation(voltageResistor1)}V ∠ {ConvertToEngineeringNotation(voltageResistor1Angle)}°")
             ListBox1.Items.Add($"VC1={ConvertToEngineeringNotation(voltageCapacitor1)}V ∠ {ConvertToEngineeringNotation(voltageCapacitor1Angle)}°")
-        ElseIf RectangularRadioButton.Checked = True Then
-            ListBox1.Items.Add($"ZEQ {ConvertToEngineeringNotation(ZEQrectangular)} j {ConvertToEngineeringNotation(ZEQRectangularImaginary)}")
-            ListBox1.Items.Add($"ZTotal {ConvertToEngineeringNotation(zRectangularTotal)} j {ConvertToEngineeringNotation(zRectangularTotalImaginary)}")
+            ListBox1.Items.Add($"VRgen={ConvertToEngineeringNotation(voltageRgen)}V ∠ {ConvertToEngineeringNotation(voltageRgenAngle)}°")
+            ListBox1.Items.Add($"VZEQ={ConvertToEngineeringNotation(voltageZEQ)}V ∠ {ConvertToEngineeringNotation(voltageZEQAngle)}°")
+            ListBox1.Items.Add($"VC2={ConvertToEngineeringNotation(voltageZEQ)}V ∠ {ConvertToEngineeringNotation(voltageZEQAngle)}°")
+            ListBox1.Items.Add($"VL1+RW={ConvertToEngineeringNotation(voltageZEQ)}V ∠ {ConvertToEngineeringNotation(voltageZEQAngle)}°")
             ListBox1.Items.Add($"--------Currents---------")
             ListBox1.Items.Add($"Igen={ConvertToEngineeringNotation(currentTotal)}A ∠ {ConvertToEngineeringNotation(totalCurrnetAngle)}°")
             ListBox1.Items.Add($"R1={ConvertToEngineeringNotation(currentResistor1)}A ∠ {ConvertToEngineeringNotation(currentResistor1Angle)}°")
             ListBox1.Items.Add($"I2={ConvertToEngineeringNotation(currentCapacitor1)}A ∠ {ConvertToEngineeringNotation(currentCapacitor1Angle)}°")
+            ListBox1.Items.Add($"IZEQ={ConvertToEngineeringNotation(currentTotal)}A ∠ {ConvertToEngineeringNotation(totalCurrnetAngle)}")
+            ListBox1.Items.Add($"L1+RW={ConvertToEngineeringNotation(currentInductorAndWinding)}A ∠ {ConvertToEngineeringNotation(currentInductorAndWindingAngle)}°")
+            ListBox1.Items.Add($"C2={ConvertToEngineeringNotation(currentCapacitor2)}A ∠ {ConvertToEngineeringNotation(currentCapacitor2Angle)}°")
+        ElseIf RectangularRadioButton.Checked = True Then
+            ListBox1.Items.Add($"Rgen={RgenComboBox.SelectedItem.ToString()}Ω")
+            ListBox1.Items.Add($"------------------------------------------")
+            ListBox1.Items.Add($"Results")
+            ListBox1.Items.Add($"XC1=0 j -{ConvertToEngineeringNotation(capacitiveReactance1)}")
+            ListBox1.Items.Add($"XC2=0 j -{ConvertToEngineeringNotation(capacitiveReactance1)}")
+            ListBox1.Items.Add($"XL1=0 j {ConvertToEngineeringNotation(inductiveReactance)}")
+            ListBox1.Items.Add($"-----------Inductor + Winding-----------")
+            ListBox1.Items.Add($"ZL1+RW={ConvertToEngineeringNotation(inductorAndWindingResistanceRectangular)} j {ConvertToEngineeringNotation(inductorAndWindingResistanceImaginary)}°")
+            ListBox1.Items.Add($"---------ZTotal and ZEQ---------")
+            ListBox1.Items.Add($"ZEQ {ConvertToEngineeringNotation(ZEQrectangular)} j {ConvertToEngineeringNotation(ZEQRectangularImaginary)}")
+            ListBox1.Items.Add($"ZTotal {ConvertToEngineeringNotation(zRectangularTotal)} j {ConvertToEngineeringNotation(zRectangularTotalImaginary)}")
             ListBox1.Items.Add($"--------Voltages---------")
             ListBox1.Items.Add($"VR1={ConvertToEngineeringNotation(voltageResistor1)}V ∠ {ConvertToEngineeringNotation(voltageResistor1Angle)}°")
             ListBox1.Items.Add($"VC1={ConvertToEngineeringNotation(voltageCapacitor1)}V ∠ {ConvertToEngineeringNotation(voltageCapacitor1Angle)}°")
+            ListBox1.Items.Add($"VRgen={ConvertToEngineeringNotation(voltageRgen)}V ∠ {ConvertToEngineeringNotation(voltageRgenAngle)}°")
+            ListBox1.Items.Add($"VZEQ={ConvertToEngineeringNotation(voltageZEQ)}V ∠ {ConvertToEngineeringNotation(voltageZEQAngle)}°")
+            ListBox1.Items.Add($"VC2={ConvertToEngineeringNotation(voltageZEQ)}V ∠ {ConvertToEngineeringNotation(voltageZEQAngle)}°")
+            ListBox1.Items.Add($"VL1+RW={ConvertToEngineeringNotation(voltageZEQ)}V ∠ {ConvertToEngineeringNotation(voltageZEQAngle)}°")
+            ListBox1.Items.Add($"--------Currents---------")
+            ListBox1.Items.Add($"Igen={ConvertToEngineeringNotation(currentTotal)}A ∠ {ConvertToEngineeringNotation(totalCurrnetAngle)}°")
+            ListBox1.Items.Add($"R1={ConvertToEngineeringNotation(currentResistor1)}A ∠ {ConvertToEngineeringNotation(currentResistor1Angle)}°")
+            ListBox1.Items.Add($"I2={ConvertToEngineeringNotation(currentCapacitor1)}A ∠ {ConvertToEngineeringNotation(currentCapacitor1Angle)}°")
+            ListBox1.Items.Add($"IZEQ={ConvertToEngineeringNotation(currentTotal)}A ∠ {ConvertToEngineeringNotation(totalCurrnetAngle)}")
+            ListBox1.Items.Add($"L1+RW={ConvertToEngineeringNotation(currentInductorAndWinding)}A ∠ {ConvertToEngineeringNotation(currentInductorAndWindingAngle)}°")
+            ListBox1.Items.Add($"C2={ConvertToEngineeringNotation(currentCapacitor2)}A ∠ {ConvertToEngineeringNotation(currentCapacitor2Angle)}°")
+
+
+
         End If
 
         Return ("")
@@ -332,6 +383,10 @@ Public Class Solver
         WindingResistanceTextBox.Text = ("20") ' clears the textbox to default value of 20
         VoltageTrackBar.Value = 5 ' resets the trackbar to default value
         RgenComboBox.SelectedIndex = 0 'sets the default value of rgen to 50 ohms
+        Label1.Text = $"5 Vp"
     End Sub
 
+    Private Sub VoltageTrackBar_Scroll(sender As Object, e As EventArgs) Handles VoltageTrackBar.Scroll
+        Label1.Text = $"{VoltageTrackBar.Value} Vp"
+    End Sub
 End Class
