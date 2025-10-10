@@ -2,7 +2,7 @@
 'Spring 2025
 'RCET2265
 'CircuitSolver
-'
+'https://github.com/PaydenHoskins/CircuitSolver.git
 
 Option Strict On
 Option Explicit On
